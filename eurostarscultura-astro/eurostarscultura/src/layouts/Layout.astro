@@ -5,6 +5,9 @@ import Nav from '../components/Nav.astro';
 import Footer from '../components/Footer.astro';
 
 const { title = 'Eurostars Arte y Cultura', description = '' } = Astro.props;
+// Astro.url ignora el path de `site` (/cultura): construimos la canónica a partir de `site`
+const site = Astro.site ?? new URL(Astro.url.origin);
+const canonical = new URL(Astro.url.pathname.slice(1), site.href.replace(/\/?$/, '/')).href;
 ---
 <!doctype html>
 <html lang="es">
@@ -14,7 +17,7 @@ const { title = 'Eurostars Arte y Cultura', description = '' } = Astro.props;
     <meta name="description" content={description} />
     <meta name="robots" content="index,follow" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <link rel="canonical" href={Astro.url.href} />
+    <link rel="canonical" href={canonical} />
     <link rel="shortcut icon" href="https://images.booking-channel.com//CLIENTES/www.eurostarshotels.com/images/cultura/favicon.ico" type="image/x-icon" />
     <link rel="preconnect" href="https://fonts.googleapis.com/" />
     <link rel="preconnect" href="https://fonts.gstatic.com/" crossorigin />
