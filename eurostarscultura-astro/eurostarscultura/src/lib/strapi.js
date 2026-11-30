@@ -5,7 +5,8 @@ export const hasStrapi = Boolean(STRAPI_URL);
 
 /** GET a la REST API de Strapi 5 (respuesta plana: sin `attributes`). Devuelve `json.data`. */
 export async function strapi(path, params = {}) {
-  const url = new URL(path, STRAPI_URL);
+  // Concatenamos en vez de `new URL(path, base)` para no perder un path base (p. ej. /strapi)
+  const url = new URL(STRAPI_URL.replace(/\/+$/, '') + '/' + path.replace(/^\/+/, ''));
   for (const [k, v] of Object.entries(params)) url.searchParams.set(k, v);
 
   const res = await fetch(url, {

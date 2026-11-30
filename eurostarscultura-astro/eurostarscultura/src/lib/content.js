@@ -24,16 +24,25 @@ function normalize(item, base) {
 }
 
 // Content types esperados en Strapi: `exposiciones` y `wine-books` (ajusta a tus API IDs)
+// Si Strapi falla, el build no se rompe: se avisa y se usa el fallback.
+async function fromStrapi(path, params, fallback, label) {
+  if (!hasStrapi) return fallback;
+  try {
+    return await strapi(path, params);
+  } catch (err) {
+    console.warn(`[content] ${label}: usando fallback (${err.message})`);
+    return fallback;
+  }
+}
+
 export async function getExposiciones() {
-  const data = hasStrapi
-    ? await strapi('/api/exposiciones', { populate: '*', sort: 'startDate:desc' })
-    : exposicionesFallback;
+  const data = await fromStrapi(
+    '/api/exposiciones', { populate: '*', sort: 'startDate:desc' }, exposicionesFallback, 'exposiciones');
   return data.map((i) => normalize(i, 'exposiciones'));
 }
 
 export async function getWineBooks() {
-  const data = hasStrapi
-    ? await strapi('/api/wine-books', { populate: '*', sort: 'startDate:asc' })
-    : wineBooksFallback;
+  const data = await fromStrapi(
+    '/api/wine-books', { populate: '*', sort: 'startDate:asc' }, wineBooksFallback, 'wine-books');
   return data.map((i) => normalize(i, 'winebooks'));
 }
