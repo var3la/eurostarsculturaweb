@@ -85,6 +85,7 @@ let drawerOpen = false;
 
 function openDrawer() {
   drawerOpen = true;
+  drawer.inert = false;
   burger.classList.add('open');
   burger.setAttribute('aria-expanded', 'true');
   drawer.classList.add('visible');
@@ -99,17 +100,42 @@ function closeDrawer() {
   burger.setAttribute('aria-expanded', 'false');
   gsap.to(drawer, {
     yPercent: -100, duration: 0.4, ease: 'power3.in',
-    onComplete: () => drawer.classList.remove('visible'),
+    onComplete: () => {
+      drawer.classList.remove('visible');
+      drawer.inert = true; // fuera del árbol de accesibilidad y del foco cuando está cerrado
+    },
   });
 }
 
 burger.addEventListener('click', () => (drawerOpen ? closeDrawer() : openDrawer()));
 drawerLinks.forEach((l) => l.addEventListener('click', closeDrawer));
 
-if (isMobile()) {
-  gsap.set(drawerLinks, { opacity: 0 });
-  gsap.set(drawer, { yPercent: -100 });
+// Estado inicial del drawer según el viewport, y reajuste si cambia (rotación, redimensionado)
+function syncDrawerToViewport() {
+  if (isMobile()) {
+    if (!drawerOpen) {
+      gsap.set(drawerLinks, { opacity: 0 });
+      gsap.set(drawer, { yPercent: -100 });
+      drawer.inert = true;
+    }
+  } else {
+    if (drawerOpen) closeDrawer();
+    gsap.set(drawer, { clearProps: 'all' });
+    gsap.set(drawerLinks, { clearProps: 'all' });
+    drawer.classList.remove('visible');
+    drawer.inert = false;
+  }
 }
+syncDrawerToViewport();
+
+let resizeTimer;
+window.addEventListener('resize', () => {
+  clearTimeout(resizeTimer);
+  resizeTimer = setTimeout(() => {
+    syncDrawerToViewport();
+    ScrollTrigger.refresh();
+  }, 200);
+});
 
 /* ── CARGA DE PÁGINA ── */
 const tl = gsap.timeline({ defaults: { ease: 'power3.out' } });
